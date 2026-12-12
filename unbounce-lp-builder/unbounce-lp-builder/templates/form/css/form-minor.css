@@ -1,3 +1,0 @@
-/* form-minor.css - ONE small file for last-mile tweaks (a few lines). Anything bigger goes into its own file by concern:
- * form-pill-options.css, form-multistep-layout.css, ... Never merge all CSS (or all JS) into one file. */
-.lp-pom-form .ub-input-item input::placeholder { opacity: .6; }
