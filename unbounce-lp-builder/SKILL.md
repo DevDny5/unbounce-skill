@@ -5,7 +5,7 @@ description: Build an importable Unbounce Classic .unbounce landing page from Fi
 
 # Unbounce Landing Page Builder
 
-Turns a desktop design, a mobile design (PDF or PNG export, Figma link) and an assets folder into a `.unbounce` file that imports into the Unbounce Classic Builder and stays editable. Read `references/element-shapes.md` (exact JSON accepted by the builder) and `references/lessons.md` (mistakes already made, never repeat them) before writing any code.
+Turns a desktop design, a mobile design (PDF or PNG export, Figma link) and an assets folder into a `.unbounce` file that imports into the Unbounce Classic Builder and stays editable. Read `references/element-shapes.md` (exact JSON accepted by the builder), `references/lessons.md` (mistakes already made, never repeat them) and, for any form, `references/forms.md` before writing any code.
 
 ## 0. Golden rule: only emit shapes you have seen
 Unbounce accepts the upload but the builder shows "Unable to load your page" if any element carries a key or value shape it does not know. Therefore:
@@ -55,12 +55,16 @@ For each section: desktop and mobile top and height, elements with both rects, h
 - Icon circles behind SVG icons: separate boxes created before the icon (z-order = creation order).
 - Review stars, small icons, arrows that can be recreated cheaply: inline data URI in CSS counts as bundled, no asset needed.
 
-## 6. Forms (highest risk element)
-- The form element contains: its fields, the submit button (child of the form, `action.type:'form'`, id referenced by `content.buttonId`), optional steps array. Copy the shape from the reference.
-- Only field types seen in a reference are safe: `single-line-text`, `email` (and phone as single-line with `validationType`). Paragraph text, checkbox, dropdown: unknown until a reference is supplied.
-- Two-column rows are produced by `publishedStyles` coordinates; the editor canvas may show stacked fields until re-arranged. Say so.
-- Required "What Happened?"-style textarea: ship as single-line-text and tell the user to change the field type in the builder, until a paragraph-text reference exists.
-- Always provide the form confirmation `sub_pages` entry (reuse the reference's, change only text and `mainPage.uuid`) and set `has_form` in `page_variants/a/metadata.json` to match (False when there is no form, and then `activeGoals` empty).
+## 6. Forms (highest risk element) - read `references/forms.md` first
+House method, in this order:
+1. Read the form structure from the design first (steps, fields, types, columns, required, rules). Freeze the Internal Field IDs.
+2. Structure: Form Container box > Form Header box (heading inside) > Form element dropped in the container, submit/Next as child of the form.
+3. Style NATIVELY first (form Style/Field/Label/Button settings), desktop and mobile. Then custom classes. CSS last, only for what is left.
+4. Single step: native styling is usually enough. Multi step: use the NATIVE Unbounce multi-step form, then solve step height, Next-button position, mixed columns and pill radios with `templates/form/css/`.
+5. After styling: behaviour with JS, one file per concern (`templates/form/js/`: qualify, once-cookie, phone-format, date-input, optional recaptcha). Never merge scripts into one file, never merge all CSS into one file (a few minor lines may share `form-minor.css`).
+6. Only reference-proven JSON shapes (single-line, email, phone, one step). Multi-step arrays, radio, checkbox, dropdown, long text, date are NOT proven: ask for a reference export that contains them, otherwise ship the proven part and tell the user which fields to add natively (give exact Internal Field IDs).
+7. Always provide the form confirmation `sub_pages` entry and set `has_form` to match (False and empty `activeGoals` when there is no form).
+8. Deliver with a `form-ids.txt` listing the generated element ids used in the JS CONFIG blocks, and say the logic was tested in a mock page (`scripts/test_form_scripts.py`) but not inside Unbounce.
 
 ## 7. Generate, verify, iterate
 1. Write a Python generator from the section map (helpers: block, box, text, image, button, form, code, stylesheet) that supports parent containers and assigns ids and z-index in creation order (parents before children).
@@ -75,7 +79,7 @@ Send the `.unbounce`, the desktop and mobile preview PNGs, and 3-8 lines: what i
 Because import cannot be tested here, say so. If the builder says "Unable to load your page", the upload was fine and an element shape is wrong: bisect with variants (minus form, minus custom HTML, minus section) and ask which open.
 
 ## Known unknowns (ask for a reference export before using)
-Paragraph-text and checkbox form fields, image alt text key, mobile-specific background image override, button mobile scale, any `customClassnames` on boxes/images. Keep this list current; move items into `element-shapes.md` as soon as a reference proves a shape.
+Multi-step form arrays, radio, checkbox, dropdown, paragraph-text and date form fields, image alt text key, mobile-specific background image override, button mobile scale, any `customClassnames` on boxes/images. Keep this list current; move items into `element-shapes.md` as soon as a reference proves a shape.
 
 ## Known Unbounce limits to tell the user
 - Text alignment and colour are per element, not per breakpoint (class + media query is the workaround).

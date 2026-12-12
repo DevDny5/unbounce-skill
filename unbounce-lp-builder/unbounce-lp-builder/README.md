@@ -11,4 +11,4 @@ Builds importable Unbounce Classic `.unbounce` landing pages from desktop+mobile
 Say "Build an Unbounce landing page" and attach: desktop design, mobile design, assets folder, and a reference `.unbounce` export from the same account.
 
 ## Update
-Edit `references/lessons.md`, `references/element-shapes.md` and `references/forms.md`, bump `CHANGELOG.md`, re-zip, re-upload (Claude.ai) or `git pull` (Claude Code).
+Edit `references/lessons.md` and `references/element-shapes.md`, bump `CHANGELOG.md`, re-zip, re-upload (Claude.ai) or `git pull` (Claude Code).

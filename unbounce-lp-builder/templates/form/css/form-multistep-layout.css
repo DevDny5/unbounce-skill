@@ -1,0 +1,40 @@
+/* form-multistep-layout.css - layout glue for NATIVE Unbounce multi-step forms (not a replacement for native styling)
+ * Native Unbounce form fields are absolutely positioned, so mixed layouts (two columns in step 1, one column in step 2,
+ * four fields in two columns + two full width) need explicit top / left / width per field. Numbers below are EXAMPLES:
+ * compute yours from the design (field top = row top relative to the form, left = column x relative to the form).
+ *
+ * IDS TO REPLACE (they come from the generated/imported page):
+ *   BOX_ID   = the form container box (#lp-pom-box-NN)  - its height must change per step, otherwise the form is cut or leaves a gap
+ *   FORM_ID  = the form element (#lp-pom-form-NN)
+ *   NEXT_ID  = the native Next/Submit button (#lp-pom-button-NN)
+ * Active step marker: #step_0.active, #step_1.active, #step_2.active ...
+ */
+
+/* A) container height per step (desktop) */
+#BOX_ID:has(#step_0.active) { height: 520px !important; }
+#BOX_ID:has(#step_1.active) { height: 474px !important; }
+#BOX_ID:has(#step_2.active) { height: 711px !important; }
+
+/* B) Next / Submit button top per step (it is one button reused by all steps) */
+#FORM_ID:has(#step_0.active) #NEXT_ID { top: 452px !important; height: 62px !important; }
+#FORM_ID:has(#step_1.active) #NEXT_ID { top: 262px !important; }
+
+/* C) field rows: label container (#container_<id>) and input (.form_elem_<id>) */
+#container_FIELD_A { top: 77px; }
+.lp-pom-form-field .ub-input-item.single.form_elem_FIELD_A { top: 24px; }
+
+/* D) two columns inside one step: put the second column field next to the first */
+#container_FIELD_B { top: 77px; left: 211px; }
+
+/* E) pill options in a row: absolute left/width per option (see form-pill-options.css) */
+#ub-option-FIELD_A-item-0 { width: 193px; }
+#ub-option-FIELD_A-item-1 { width: 193px; left: 211px; }
+
+/* F) mobile: everything is one column, recompute tops and heights */
+@media (max-width: 600px) {
+  #BOX_ID:has(#step_0.active) { height: 677px !important; }
+  #FORM_ID:has(#step_0.active) #NEXT_ID { top: 513px !important; }
+  #container_FIELD_A { top: 127px; }
+  #ub-option-FIELD_A-item-0 { width: 135px; }
+  #ub-option-FIELD_A-item-1 { width: 135px; left: 153px; }
+}
